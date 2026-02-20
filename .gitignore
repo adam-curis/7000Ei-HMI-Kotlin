@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Keystores — never commit signing creds
+*.jks
+*.keystore
+*.keyInfo
+
+# Generated
+app/src/main/java/com/curissystem/curishmi/BuildConfig.java
+
+# Gradle caches
+.gradle/
+build/
+app/build/
+
+# OS
+Thumbs.db

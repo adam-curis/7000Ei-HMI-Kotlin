@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CURIS-HMI</string>
+    <string name="app_version">3.11.2</string>
+
+    <!-- Navigation menu items -->
+    <string name="menu_home">Home</string>
+    <string name="menu_job_reports">Job Reports</string>
+    <string name="menu_update">Update</string>
+    <string name="menu_user_admin">User Administration</string>
+    <string name="menu_audit_log">Audit Log</string>
+    <string name="menu_system">System</string>
+
+    <!-- Common buttons -->
+    <string name="button_close">Close</string>
+    <string name="button_save">Save</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="button_yes">Yes</string>
+    <string name="button_no">No</string>
+    <string name="button_ok">OK</string>
+    <string name="button_start">Start</string>
+    <string name="button_stop">Stop</string>
+    <string name="button_abort">Abort</string>
+    <string name="button_reset">Reset</string>
+    <string name="button_add">Add</string>
+    <string name="button_edit">Edit</string>
+    <string name="button_delete">Delete</string>
+    <string name="button_save_report">Save Report</string>
+
+    <!-- User administration -->
+    <string name="user_grid_full_name">Full Name</string>
+    <string name="user_grid_admin">Admin</string>
+    <string name="user_grid_phone">Phone</string>
+    <string name="user_first_name">First Name</string>
+    <string name="user_last_name">Last Name</string>
+    <string name="user_pin_code">PIN Code</string>
+    <string name="user_phone">Phone Number</string>
+    <string name="user_is_admin">Is Admin</string>
+    <string name="user_enter_first_name">Enter first name</string>
+    <string name="user_enter_last_name">Enter last name</string>
+    <string name="user_enter_pin">Enter PIN Code</string>
+    <string name="user_enter_phone">Enter Phone Number</string>
+
+    <!-- Audit log -->
+    <string name="audit_display_header">Category</string>
+    <string name="audit_message_header">Message</string>
+    <string name="audit_timestamp_header">Timestamp</string>
+
+    <!-- Job report -->
+    <string name="job_report_enclosure_header">Enclosure</string>
+    <string name="job_report_recipe_header">Recipe</string>
+    <string name="job_report_start_utc_header">Start (UTC)</string>
+    <string name="job_report_start_local_header">Start (Local)</string>
+    <string name="job_report_stop_utc_header">Stop (UTC)</string>
+    <string name="job_report_stop_local_header">Stop (Local)</string>
+
+    <!-- Decon screen -->
+    <string name="status_disconnected">Disconnected</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_running">Running</string>
+    <string name="status_complete">Complete</string>
+    <string name="status_error">Error</string>
+    <string name="status_idle">Idle</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Update Configuration</string>
+    <string name="settings_use_local_source">Use Local Source</string>
+    <string name="settings_use_manual_guid">Use Manual GUID</string>
+    <string name="settings_manual_guid">Manual GUID</string>
+    <string name="settings_bypass_pins">Bypass PINs</string>
+    <string name="settings_use_local_time">Use Local Time</string>
+
+    <!-- Pin dialog -->
+    <string name="pin_enter">Enter PIN</string>
+    <string name="pin_prompt">Please enter your PIN to continue</string>
+
+    <!-- Signature dialog -->
+    <string name="signature_select_user">Select User</string>
+    <string name="signature_signed_by">Signed by</string>
+
+    <!-- Loading -->
+    <string name="loading_message">Loading\u2026</string>
+    <string name="initializing">Initializing\u2026</string>
+
+    <!-- Error messages -->
+    <string name="error_connection">Connection error</string>
+    <string name="error_db">Database error</string>
+    <string name="error_generic">An unexpected error occurred</string>
+
+    <!-- Display formats -->
+    <string name="display_formats_title">Display Formats</string>
+    <string name="display_formats_timezone">Timezone</string>
+    <string name="display_formats_utc">UTC</string>
+    <string name="display_formats_local">Local</string>
+</resources>
