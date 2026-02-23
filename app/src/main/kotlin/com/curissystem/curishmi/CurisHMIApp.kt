@@ -13,7 +13,6 @@ class CurisHMIApp : Application() {
             options.dsn = "https://9aef9b8a026814d33eda99458db27825@o4504996797480960.ingest.us.sentry.io/4509588973420544"
             options.isDebug = BuildConfig.DEBUG
             options.tracesSampleRate = 0.1
-            options.isAutoSessionTrackingEnabled = true
         }
     }
 }

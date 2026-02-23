@@ -10,7 +10,6 @@ import com.curissystem.curishmi.data.repository.ConfigRepository
 import com.curissystem.curishmi.data.repository.UserRepository
 import com.curissystem.curishmi.model.GlobalData
 import com.curissystem.curishmi.network.DeviceApiService
-import com.curissystem.curishmi.network.AuditApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

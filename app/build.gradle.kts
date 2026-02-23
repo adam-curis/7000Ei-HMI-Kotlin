@@ -9,6 +9,7 @@ plugins {
 android {
     namespace = "com.curissystem.curishmi"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "com.curissystem.curis_hmi"
@@ -94,6 +95,10 @@ dependencies {
 
     // PDF generation (iText7)
     implementation(libs.itext7.core)
+
+    // Coil for SVG images (e.g. skei device image)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.svg)
 
     // Testing
     testImplementation(libs.junit)

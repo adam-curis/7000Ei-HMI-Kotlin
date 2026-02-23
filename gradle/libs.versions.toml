@@ -19,6 +19,7 @@ datastorePreferences = "1.1.2"
 coroutines = "1.9.0"
 sentry = "7.18.0"
 itext7 = "8.0.5"
+coil = "2.5.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -54,6 +55,8 @@ datastore-preferences = { group = "androidx.datastore", name = "datastore-prefer
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 sentry-android = { group = "io.sentry", name = "sentry-android", version.ref = "sentry" }
 itext7-core = { group = "com.itextpdf", name = "itext7-core", version.ref = "itext7" }
+coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
+coil-svg = { group = "io.coil-kt", name = "coil-svg", version.ref = "coil" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

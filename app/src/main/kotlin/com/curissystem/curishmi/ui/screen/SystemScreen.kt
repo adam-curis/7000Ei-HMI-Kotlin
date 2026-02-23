@@ -13,6 +13,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import com.curissystem.curishmi.model.CurisMenuItem
 import com.curissystem.curishmi.ui.common.SectionHeader
+import com.curissystem.curishmi.ui.dialog.PinDialog
 import com.curissystem.curishmi.ui.navigation.Routes
 import com.curissystem.curishmi.ui.viewmodel.SystemViewModel
 
@@ -23,6 +24,8 @@ fun SystemScreen(
     viewModel: SystemViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var showSecretPin by remember { mutableStateOf(false) }
+    var pinError by remember { mutableStateOf<String?>(null) }
 
     Row(modifier = Modifier.fillMaxSize()) {
         // Left: sub-menu
@@ -35,25 +38,57 @@ fun SystemScreen(
                 SystemMenuRow(
                     item = item,
                     isSelected = uiState.selectedRoute == item.route,
-                    onClick = { viewModel.selectMenu(item.route) }
+                    onClick = {
+                        if (item.route == Routes.SECRET && !uiState.bypassPins) {
+                            pinError = null
+                            showSecretPin = true
+                        } else {
+                            viewModel.selectMenu(item.route)
+                        }
+                    }
                 )
             }
         }
 
         VerticalDivider(modifier = Modifier.fillMaxHeight())
 
-        // Right: content
+        // Right: content (MAUI parity: User Administration, Audit Log, Display Format, Update)
         Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
             when (uiState.selectedRoute) {
+                Routes.USER_ADMIN -> UserAdministrationScreen(navController = navController)
+                Routes.AUDIT_LOG -> AuditLogScreen(navController = navController)
                 Routes.DISPLAY_FORMATS -> DisplayFormatsScreen(navController = navController)
+                Routes.SETTINGS -> SettingsScreen(navController = navController)
                 Routes.SECRET -> SecretScreen(navController = navController)
-                else -> {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("Select an option from the menu", style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                else -> UserAdministrationScreen(navController = navController)
             }
         }
+    }
+
+    if (showSecretPin) {
+        PinDialog(
+            prompt = "Enter admin PIN to access Secret",
+            onConfirm = { pin ->
+                if (viewModel.verifyAdminPin(pin)) {
+                    showSecretPin = false
+                    viewModel.selectMenu(Routes.SECRET)
+                } else {
+                    pinError = "Invalid admin PIN"
+                }
+            },
+            onDismiss = { showSecretPin = false }
+        )
+    }
+
+    pinError?.let { error ->
+        AlertDialog(
+            onDismissRequest = { pinError = null },
+            confirmButton = {
+                TextButton(onClick = { pinError = null }) { Text("OK") }
+            },
+            title = { Text("Access denied") },
+            text = { Text(error) }
+        )
     }
 }
 

@@ -1,6 +1,5 @@
 package com.curissystem.curishmi.di
 
-import com.curissystem.curishmi.network.AuditApiService
 import com.curissystem.curishmi.network.DeviceApiService
 import com.google.gson.GsonBuilder
 import dagger.Module

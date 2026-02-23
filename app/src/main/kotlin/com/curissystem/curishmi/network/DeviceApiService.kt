@@ -2,8 +2,10 @@ package com.curissystem.curishmi.network
 
 import com.curissystem.curishmi.model.Chamber
 import com.curissystem.curishmi.model.ServiceEntry
+import com.curissystem.curishmi.model.ServiceEntrySummary
 import com.curissystem.curishmi.model.UserEntry
 import okhttp3.OkHttpClient
+import okhttp3.RequestBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -37,6 +39,27 @@ interface DeviceApiService {
 
     @GET("jobs")
     suspend fun getJobs(): Response<List<ServiceEntry>>
+
+    @GET("jobreports")
+    suspend fun getReports(
+        @Query("start") start: Int,
+        @Query("count") count: Int
+    ): Response<List<ServiceEntry>>
+
+    @GET("jobssummary")
+    suspend fun getJobsSummary(): Response<ServiceEntrySummary>
+
+    @GET("jobdetail")
+    suspend fun getReport(@Query("id") serviceId: Int): Response<ServiceEntry>
+
+    @PUT("signjob")
+    suspend fun signJob(
+        @Query("id") serviceId: Int,
+        @Body job: ServiceEntry
+    ): Response<Unit>
+
+    @PUT("config")
+    suspend fun updateConfig(@Body payload: RequestBody): Response<Unit>
 
     companion object {
         fun create(baseUrl: String, timeoutSeconds: Long = 15): DeviceApiService {

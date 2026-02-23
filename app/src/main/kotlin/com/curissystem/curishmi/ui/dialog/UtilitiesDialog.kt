@@ -14,10 +14,14 @@ import com.curissystem.curishmi.model.DeviceProceadure
  * Syncfusion SfComboBox → ExposedDropdownMenuBox.
  * SfGauges → Compose Canvas gauge (placeholder box for now).
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UtilitiesDialog(
     deviceState: DeviceControlState,
+    onPullFunctions: () -> Unit,
     onRunFunction: (function: DeviceProceadure) -> Unit,
+    onCheckUpdates: () -> Unit,
+    onUpdateDevice: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var selectedFunction by remember { mutableStateOf<DeviceProceadure?>(null) }
@@ -57,6 +61,25 @@ fun UtilitiesDialog(
                     ) { Text("Run Function") }
                 } else {
                     Text("No custom functions available", style = MaterialTheme.typography.bodyMedium)
+                }
+
+                OutlinedButton(
+                    onClick = onPullFunctions,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Update Functions") }
+
+                HorizontalDivider()
+
+                Text("Device updates", style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = onCheckUpdates,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Check For Updates") }
+                    Button(
+                        onClick = onUpdateDevice,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Update Device") }
                 }
 
                 HorizontalDivider()

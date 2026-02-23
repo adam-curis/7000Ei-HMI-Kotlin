@@ -3,24 +3,30 @@ package com.curissystem.curishmi.ui.screen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
-import com.curissystem.curishmi.model.CurisMenuItem
 import com.curissystem.curishmi.ui.common.LoadingOverlay
-import com.curissystem.curishmi.ui.common.StatusChip
+import com.curissystem.curishmi.ui.dialog.InfoDialog
+import com.curissystem.curishmi.ui.dialog.PinDialog
+import com.curissystem.curishmi.ui.theme.CurisBodyText
+import com.curissystem.curishmi.ui.theme.CurisLoading
+import com.curissystem.curishmi.ui.navigation.Routes
 import com.curissystem.curishmi.ui.viewmodel.LandingViewModel
 
 /**
- * Main landing screen — mirrors LandingView.xaml.
- * Left rail: navigation menu. Right: current content screen.
+ * MAUI parity: top status bar (time | error strip | date) + center content + bottom 3 icon tabs
+ * (Settings/System, Home/Decon, Job Reports). Date tap → PIN → Secret.
  */
 @Composable
 fun LandingScreen(
@@ -28,118 +34,152 @@ fun LandingScreen(
     viewModel: LandingViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var showSecretPin by remember { mutableStateOf(false) }
 
     if (uiState.systemLoading) {
         LoadingOverlay("Initializing…")
         return
     }
 
-    Row(modifier = Modifier.fillMaxSize()) {
-        // ── Left navigation rail ─────────────────────────────────────────────
-        NavigationRail(
+    Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
+        // ── Top bar: time | error strip | date (MAUI RowDefinitions 1*,1*,3*,1*,1*) ──
+        Row(
             modifier = Modifier
-                .width(180.dp)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Spacer(Modifier.height(16.dp))
-
-            // App info header
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(horizontal = 8.dp)
+            Text(
+                text = uiState.currentTime,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = CurisBodyText
+            )
+            Box(
+                modifier = Modifier.weight(3f),
+                contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = uiState.modelNumber,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(text = uiState.serialNumber, style = MaterialTheme.typography.bodySmall)
-                Text(text = uiState.currentTime, style = MaterialTheme.typography.bodySmall)
-                Text(text = uiState.currentDate, style = MaterialTheme.typography.bodySmall)
-            }
-
-            Spacer(Modifier.height(16.dp))
-            HorizontalDivider()
-            Spacer(Modifier.height(8.dp))
-
-            // Menu items
-            LazyColumn {
-                items(uiState.menuItems) { item ->
-                    MenuItemRow(
-                        item = item,
-                        isSelected = uiState.selectedRoute == item.route,
-                        enabled = !uiState.menuDisabled,
-                        onClick = { viewModel.selectMenuItem(item.route) }
-                    )
+                if (uiState.errorState) {
+                    Surface(
+                        color = if (uiState.blinkBool) Color.Red else Color.Transparent,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Text(
+                            text = uiState.errorMessage,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            modifier = Modifier.fillMaxWidth().padding(8.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
                 }
             }
-
-            Spacer(Modifier.weight(1f))
-
-            if (uiState.errorState) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    modifier = Modifier.padding(8.dp)
-                ) {
-                    Text(
-                        text = uiState.errorMessage,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(8.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
+            Text(
+                text = uiState.currentDate,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = CurisBodyText,
+                modifier = Modifier.clickable {
+                    if (viewModel.bypassPins) {
+                        viewModel.selectMenuItem(Routes.SECRET)
+                    } else {
+                        showSecretPin = true
+                    }
                 }
-            }
+            )
         }
 
-        // ── Right content area ────────────────────────────────────────────────
+        // ── Content area (MAUI 10* row) ──
         Box(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxHeight()
+                .fillMaxWidth()
         ) {
             when (uiState.selectedRoute) {
-                com.curissystem.curishmi.ui.navigation.Routes.DECON ->
-                    DeconScreen(navController = navController)
-                com.curissystem.curishmi.ui.navigation.Routes.JOB_REPORTS ->
-                    JobReportScreen(navController = navController)
-                com.curissystem.curishmi.ui.navigation.Routes.SETTINGS ->
-                    SettingsScreen(navController = navController)
-                com.curissystem.curishmi.ui.navigation.Routes.USER_ADMIN ->
-                    UserAdministrationScreen(navController = navController)
-                com.curissystem.curishmi.ui.navigation.Routes.AUDIT_LOG ->
-                    AuditLogScreen(navController = navController)
+                Routes.DECON -> DeconScreen(navController = navController)
+                Routes.JOB_REPORTS -> JobReportScreen(navController = navController)
+                Routes.SETTINGS -> SystemScreen(navController = navController)
+                Routes.SECRET -> SecretScreen(navController = navController)
                 else -> DeconScreen(navController = navController)
             }
         }
+
+        // ── Bottom nav: 3 icon tabs (MAUI ImageButtons 100px, Spacing 20) ──
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp)
+                .background(Color.White),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = { viewModel.selectMenuItem(Routes.SETTINGS) },
+                modifier = Modifier.size(100.dp)
+            ) {
+                Icon(
+                    Icons.Default.Settings,
+                    contentDescription = "Settings",
+                    tint = if (uiState.selectedRoute == Routes.SETTINGS)
+                        MaterialTheme.colorScheme.primary else CurisBodyText
+                )
+            }
+            Spacer(Modifier.width(20.dp))
+            IconButton(
+                onClick = { viewModel.selectMenuItem(Routes.DECON) },
+                modifier = Modifier.size(100.dp)
+            ) {
+                Icon(
+                    Icons.Default.Home,
+                    contentDescription = "Home",
+                    tint = if (uiState.selectedRoute == Routes.DECON)
+                        MaterialTheme.colorScheme.primary else CurisBodyText
+                )
+            }
+            Spacer(Modifier.width(20.dp))
+            IconButton(
+                onClick = { viewModel.selectMenuItem(Routes.JOB_REPORTS) },
+                modifier = Modifier.size(100.dp)
+            ) {
+                Icon(
+                    Icons.Default.Assessment,
+                    contentDescription = "Job Reports",
+                    tint = if (uiState.selectedRoute == Routes.JOB_REPORTS)
+                        MaterialTheme.colorScheme.primary else CurisBodyText
+                )
+            }
+        }
     }
-}
 
-@Composable
-private fun MenuItemRow(
-    item: CurisMenuItem,
-    isSelected: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    val bgColor = if (isSelected)
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-    else
-        MaterialTheme.colorScheme.surface.copy(alpha = 0f)
+    if (showSecretPin) {
+        PinDialog(
+            prompt = "Please enter PIN to continue.",
+            onConfirm = { pin ->
+                if (viewModel.verifyPinForSecret(pin)) {
+                    showSecretPin = false
+                    viewModel.selectMenuItem(Routes.SECRET)
+                }
+            },
+            onDismiss = { showSecretPin = false }
+        )
+    }
 
-    Surface(
-        color = bgColor,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
-    ) {
-        Text(
-            text = item.displayName,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-            color = if (enabled) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+    uiState.pendingInitErrorDialog?.let { message ->
+        InfoDialog(
+            title = "Initialization Error",
+            info = message,
+            onDismiss = viewModel::clearInitErrorDialog
+        )
+    }
+
+    if (uiState.pendingNoDevicesDialog) {
+        InfoDialog(
+            title = "Error",
+            info = "Unable to load decontamination interface. Please verify your Device configuration.",
+            onDismiss = viewModel::clearNoDevicesDialog
         )
     }
 }

@@ -4,8 +4,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
+// MAUI parity: primary = button/CTA #1C4CA1; body text #595959
 private val LightColorScheme = lightColorScheme(
-    primary = CurisPrimary,
+    primary = CurisButton,
     onPrimary = CurisOnPrimary,
     primaryContainer = CurisPrimaryContainer,
     onPrimaryContainer = CurisOnPrimaryContainer,
@@ -15,8 +16,8 @@ private val LightColorScheme = lightColorScheme(
     onSecondaryContainer = CurisOnSecondaryContainer,
     background = CurisBackground,
     surface = CurisSurface,
-    onBackground = CurisOnBackground,
-    onSurface = CurisOnSurface,
+    onBackground = CurisBodyText,
+    onSurface = CurisBodyText,
     error = CurisError,
     onError = CurisOnError
 )

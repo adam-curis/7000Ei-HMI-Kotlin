@@ -14,17 +14,6 @@ import com.curissystem.curishmi.ui.theme.StatusDisconnected
 import com.curissystem.curishmi.ui.theme.StatusError
 import com.curissystem.curishmi.ui.theme.StatusRunning
 
-/** Reusable loading overlay */
-@Composable
-fun LoadingOverlay(message: String = "Loading…") {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            CircularProgressIndicator()
-            Text(text = message, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
 /** Simple section header card */
 @Composable
 fun SectionHeader(title: String, modifier: Modifier = Modifier) {

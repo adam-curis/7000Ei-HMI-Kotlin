@@ -65,6 +65,14 @@ data class InstructionConfig(
     @SerializedName("checkable") val checkable: Boolean = true
 )
 
+/** Per-recipe display info for Start popup (MAUI parity) */
+data class RecipeMeta(
+    val name: String = "",
+    val estimatedDuration: String = "",
+    val estimatedLiquid: String = "",
+    val revision: String = ""
+)
+
 /** Observable state for a running enclosure (replaces DeconEnclosureControl in the control layer) */
 data class EnclosureState(
     val name: String = "",
@@ -73,7 +81,8 @@ data class EnclosureState(
     val totalTime: String = "",
     val phaseTime: String = "",
     val recipeNames: List<String> = emptyList(),
-    val selectedRecipe: String = ""
+    val selectedRecipe: String = "",
+    val recipeMetas: List<RecipeMeta> = emptyList()
 )
 
 /** Mirrors EnclosureStatus from IntegrationConfig.Shared */

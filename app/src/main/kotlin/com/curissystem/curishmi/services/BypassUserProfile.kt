@@ -26,6 +26,7 @@ object BypassUserProfile {
         return users
     }
 
+    @JvmName("ensurePresentImmutable")
     fun ensurePresent(users: List<UserEntry>): List<UserEntry> {
         if (users.any { it.userId == USER_ID }) return users
         return users + create()

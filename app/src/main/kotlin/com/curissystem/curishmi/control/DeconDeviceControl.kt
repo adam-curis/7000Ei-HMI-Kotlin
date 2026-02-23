@@ -42,6 +42,20 @@ class DeconDeviceControl(
     fun start() {
         apiService = DeviceApiService.create(device.tcpIpAddress)
         modbusClient = ModbusClient(device.tcpIpAddress)
+        val cfg = globalData.deviceConfigs.firstOrNull { it.id == device.id }
+        _state.update {
+            it.copy(
+                customFunctions = cfg?.customFunctions ?: emptyList(),
+                hasFunctions = !(cfg?.customFunctions.isNullOrEmpty()),
+                enclosureStates = globalData.enclosureInstructions.map { enc ->
+                    EnclosureState(
+                        name = enc.name,
+                        recipeNames = enc.instructionSets.map { set -> set.name },
+                        selectedRecipe = enc.instructionSets.firstOrNull()?.name ?: ""
+                    )
+                }
+            )
+        }
         pollingJob = scope.launch { pollingLoop() }
         logger?.log("Event", "Device control started for ${device.name}")
     }
@@ -80,6 +94,23 @@ class DeconDeviceControl(
     suspend fun requestReset() {
         enqueueCoils(4, booleanArrayOf(true))
         logger?.log("Action", "Reset requested for ${device.name}")
+    }
+
+    suspend fun runCustomFunction(functionCode: Int) {
+        // Mirror MAUI utility action shape: write function code and trigger execution coil.
+        enqueueRegisters(110, intArrayOf(functionCode))
+        enqueueCoils(10, booleanArrayOf(true))
+        logger?.log("Action", "Custom function $functionCode triggered for ${device.name}")
+    }
+
+    suspend fun checkForUpdates() {
+        enqueueCoils(12, booleanArrayOf(true))
+        logger?.log("Action", "Check for updates sent for ${device.name}")
+    }
+
+    suspend fun applyDeviceUpdate() {
+        enqueueCoils(13, booleanArrayOf(true))
+        logger?.log("Action", "Device update sent for ${device.name}")
     }
 
     private suspend fun pollingLoop() {

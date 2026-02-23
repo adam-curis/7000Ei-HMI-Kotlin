@@ -63,11 +63,27 @@ app/src/main/kotlin/com/curissystem/curishmi/
 
 ## Building
 
-Requires Android Studio Ladybug (2024.2.x) or newer.
+Requires **JDK 17+** (Android Gradle Plugin 8.7 needs Java 11+). Use Android Studio’s bundled JBR or [Eclipse Temurin JDK 17](https://adoptium.net/).
 
-```bash
-./gradlew assembleDebug
-```
+**Option 1 – Android Studio**  
+Open the project and use **Run** (or Build → Build Bundle(s) / APK(s) → Build APK(s)).
+
+**Option 2 – Command line**
+
+1. Set `JAVA_HOME` to your JDK 17+ root (e.g. Android Studio: `C:\Program Files\Android\Android Studio\jbr`).
+2. Build and install on a connected device or emulator:
+
+   ```powershell
+   .\build-and-install.ps1
+   ```
+   or:
+   ```bash
+   ./gradlew installDebug
+   ```
+
+3. Start an emulator (Android Studio → Device Manager) or connect a device with USB debugging. Ensure it appears in `adb devices`.
+
+Debug APK output: `app/build/outputs/apk/debug/`.
 
 ## Device Connection
 

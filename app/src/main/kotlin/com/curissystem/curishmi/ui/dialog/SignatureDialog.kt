@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.curissystem.curishmi.model.UserEntry
@@ -12,6 +13,7 @@ import com.curissystem.curishmi.model.UserEntry
  * Replaces SignaturePopup.
  * User selects themselves from a dropdown and enters PIN to sign off.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignatureDialog(
     users: List<UserEntry>,
@@ -48,23 +50,39 @@ fun SignatureDialog(
                     }
                 }
 
-                PinDialog(
-                    prompt = "Enter PIN for ${selectedUser?.fullName ?: "selected user"}",
-                    onConfirm = { enteredPin ->
-                        val user = selectedUser
-                        if (user == null) {
-                            errorMessage = "Please select a user"
-                        } else if (enteredPin != user.pin) {
-                            errorMessage = "Incorrect PIN"
-                        } else {
-                            onSign(user, enteredPin)
-                        }
+                OutlinedTextField(
+                    value = pin,
+                    onValueChange = {
+                        pin = it
+                        errorMessage = ""
                     },
-                    onDismiss = onDismiss
+                    label = { Text("PIN") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 if (errorMessage.isNotEmpty()) {
                     Text(errorMessage, color = MaterialTheme.colorScheme.error)
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Cancel") }
+                    Button(
+                        onClick = {
+                            val user = selectedUser
+                            when {
+                                user == null -> errorMessage = "Please select a user"
+                                pin.isBlank() -> errorMessage = "PIN is required"
+                                pin != user.pin -> errorMessage = "Incorrect PIN"
+                                else -> onSign(user, pin)
+                            }
+                        },
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Sign") }
                 }
             }
         }

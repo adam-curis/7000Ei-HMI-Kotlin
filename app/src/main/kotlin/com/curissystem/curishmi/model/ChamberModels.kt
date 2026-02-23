@@ -11,11 +11,14 @@ import com.google.gson.annotations.SerializedName
 data class Chamber(
     @SerializedName("ChamberSN") val chamberSN: String = "",
     @SerializedName("Name") val name: String = "",
-    @SerializedName("CustomerId") val customerId: String? = null,
+    @SerializedName("CustomerId") val customerId: Int = 0,
     @SerializedName("Customer") val customer: Customer? = null,
     @SerializedName("Devices") val devices: List<ChamberDevice> = emptyList(),
     @SerializedName("Programs") val programs: List<ChamberProgram> = emptyList(),
     @SerializedName("Attributes") val attributes: List<ItemAttribute> = emptyList(),
+    @SerializedName("DeviceTemplateId") val deviceTemplateId: String? = null,
+    @SerializedName("LastUpdated") val lastUpdated: String? = null,
+    @SerializedName("Revision") val revision: Int = 0,
     @SerializedName("DeconInstructions") val deconInstructions: List<EnclosureInstructionsConfig>? = null
 )
 
@@ -72,15 +75,24 @@ data class ServiceEntry(
     @SerializedName("SignatureId") val signatureId: String? = null,
     @SerializedName("EnclosureName") val enclosureName: String = "",
     @SerializedName("RecipeName") val recipeName: String = "",
+    @SerializedName("StartTime") val startTime: String? = null,
+    @SerializedName("StopTime") val stopTime: String? = null,
     @SerializedName("StartUtc") val startUtc: String? = null,
     @SerializedName("StopUtc") val stopUtc: String? = null,
+    @SerializedName("JobCompleted") val jobCompleted: Boolean = false,
+    @SerializedName("JobAborted") val jobAborted: Boolean = false,
     @SerializedName("Completed") val completed: Boolean = false,
-    @SerializedName("Aborted") val aborted: Boolean = false
+    @SerializedName("Aborted") val aborted: Boolean = false,
+    @SerializedName("legacyID") val legacyId: Boolean = false
 )
 
 data class DeviceProceadure(
     @SerializedName("Id") val id: Int = 0,
     @SerializedName("Name") val name: String = "",
     @SerializedName("Description") val description: String = "",
-    @SerializedName("FunctionCode") val functionCode: Int = 0
+    @SerializedName("FunctionCode") val functionCode: Int = 0,
+    @SerializedName("Type") val type: Int = 0,
+    @SerializedName("IsAdminRequired") val isAdminRequired: Boolean = false,
+    @SerializedName("Duration") val durationSeconds: Int = 0,
+    @SerializedName("Address") val address: Int = 0
 )

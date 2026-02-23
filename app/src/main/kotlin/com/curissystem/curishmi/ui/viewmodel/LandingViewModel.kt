@@ -6,8 +6,10 @@ import android.provider.Settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.curissystem.curishmi.BuildConfig
-import com.curissystem.curishmi.model.CurisMenuItem
 import com.curissystem.curishmi.model.GlobalData
+import com.curissystem.curishmi.services.PinSettingsService
+import com.curissystem.curishmi.util.DebugAgentLog
+import com.curissystem.curishmi.services.TimezonePreferenceService
 import com.curissystem.curishmi.ui.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,52 +33,51 @@ data class LandingUiState(
     val versionNumber: String = "App Version: ${BuildConfig.VERSION_NAME}",
     val systemReady: Boolean = false,
     val systemLoading: Boolean = true,
-    val menuItems: List<CurisMenuItem> = emptyList(),
     val selectedRoute: String = Routes.DECON,
     val menuDisabled: Boolean = false,
     val errorState: Boolean = false,
     val errorMessage: String = "",
+    val blinkBool: Boolean = true,
     val deconRunning: Boolean = false,
-    val deconMessage: String = ""
+    val deconMessage: String = "",
+    val pendingInitErrorDialog: String? = null,
+    val pendingNoDevicesDialog: Boolean = false
 )
 
 @HiltViewModel
 class LandingViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val globalData: GlobalData
+    private val globalData: GlobalData,
+    private val pinSettings: PinSettingsService,
+    private val timezonePreference: TimezonePreferenceService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LandingUiState())
     val uiState: StateFlow<LandingUiState> = _uiState.asStateFlow()
 
+    val bypassPins: Boolean get() = pinSettings.bypassPins
+
     init {
-        buildMenu()
         startClock()
         initializeApp()
     }
 
-    private fun buildMenu() {
-        _uiState.update {
-            it.copy(
-                menuItems = listOf(
-                    CurisMenuItem("Decon", "Home", Routes.DECON),
-                    CurisMenuItem("Job Reports", "Job Reports", Routes.JOB_REPORTS),
-                    CurisMenuItem("Update", "Update", Routes.SETTINGS),
-                    CurisMenuItem("User Admin", "User Administration", Routes.USER_ADMIN),
-                    CurisMenuItem("Audit Log", "Audit Log", Routes.AUDIT_LOG)
-                )
-            )
-        }
-    }
+    fun verifyPinForSecret(pin: String): Boolean =
+        globalData.hmiUsers.any { it.admin && !it.isHidden && it.pin == pin }
 
     private fun startClock() {
         viewModelScope.launch {
-            val dateFmt = SimpleDateFormat("EEEE, MMM dd, yyyy", Locale.getDefault())
-            val timeFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
             while (isActive) {
+                val tz = timezonePreference.currentTimeZone
+                val dateFmt = SimpleDateFormat("MM/dd/yyyy", Locale.getDefault()).apply { timeZone = tz }
+                val timeFmt = SimpleDateFormat("hh:mm:ss a", Locale.getDefault()).apply { timeZone = tz }
                 val now = Date()
                 _uiState.update {
-                    it.copy(currentDate = dateFmt.format(now), currentTime = timeFmt.format(now))
+                    it.copy(
+                        currentDate = dateFmt.format(now),
+                        currentTime = "${timeFmt.format(now)} ${timezonePreference.timeZoneLabel}",
+                        blinkBool = !it.blinkBool
+                    )
                 }
                 delay(1000)
             }
@@ -104,25 +105,42 @@ class LandingViewModel @Inject constructor(
 
             if (success) {
                 val chamber = globalData.chamberConfig
-                val device = globalData.getFirstDevice()
+                val devices = globalData.devices
+                // #region agent log
+                DebugAgentLog.log("LandingViewModel.kt:initializeApp", "init_success", mapOf("deviceIdPrefix" to deviceId.take(8), "devicesSize" to devices.size), "H2,H3,H4")
+                // #endregion
                 _uiState.update {
                     it.copy(
                         systemReady = true,
                         systemLoading = false,
                         modelNumber = chamber.name.ifEmpty { "CURISHMI" },
-                        serialNumber = chamber.chamberSN.ifEmpty { "HIN00000" }
+                        serialNumber = chamber.chamberSN.ifEmpty { "HIN00000" },
+                        pendingNoDevicesDialog = devices.isEmpty()
                     )
                 }
             } else {
+                // #region agent log
+                DebugAgentLog.log("LandingViewModel.kt:initializeApp", "init_failed", mapOf("lastInitError" to (globalData.lastInitError.take(100))), "H4")
+                // #endregion
+                val msg = globalData.lastInitError.ifEmpty { "Initialization failed" }
                 _uiState.update {
                     it.copy(
                         systemLoading = false,
                         errorState = true,
-                        errorMessage = globalData.lastInitError.ifEmpty { "Initialization failed" }
+                        errorMessage = msg,
+                        pendingInitErrorDialog = "The system could not load required data. Please verify the device configuration or restart the application.\n\nDetails: ${msg.lines().firstOrNull() ?: msg}"
                     )
                 }
             }
         }
+    }
+
+    fun clearInitErrorDialog() {
+        _uiState.update { it.copy(pendingInitErrorDialog = null) }
+    }
+
+    fun clearNoDevicesDialog() {
+        _uiState.update { it.copy(pendingNoDevicesDialog = false) }
     }
 
     fun selectMenuItem(route: String) {

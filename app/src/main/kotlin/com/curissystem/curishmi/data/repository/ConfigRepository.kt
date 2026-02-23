@@ -3,7 +3,6 @@ package com.curissystem.curishmi.data.repository
 import com.curissystem.curishmi.data.local.dao.ConfigDao
 import com.curissystem.curishmi.data.local.entity.ConfigDataEntity
 import com.curissystem.curishmi.data.preferences.AppPreferences
-import com.google.gson.Gson
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -13,16 +12,15 @@ class ConfigRepository @Inject constructor(
     private val configDao: ConfigDao,
     private val prefs: AppPreferences
 ) {
-    private val gson = Gson()
-
     fun observeConfig(): Flow<ConfigDataEntity?> = configDao.observeConfig()
+    fun observeConfig(guid: String): Flow<ConfigDataEntity?> = configDao.observeConfigByGuid(guid)
 
     suspend fun getOrCreate(guid: String): ConfigDataEntity {
-        val existing = configDao.getConfig()
+        val existing = configDao.getConfigByGuid(guid)
         if (existing != null) return existing
         val new = ConfigDataEntity(guid = guid)
         configDao.insert(new)
-        return configDao.getConfig()!!
+        return configDao.getConfigByGuid(guid)!!
     }
 
     suspend fun save(config: ConfigDataEntity) {
@@ -31,10 +29,10 @@ class ConfigRepository @Inject constructor(
     }
 
     suspend fun updateJsonField(
-        id: Int,
+        guid: String,
         updater: (ConfigDataEntity) -> ConfigDataEntity
     ) {
-        val current = configDao.getConfig() ?: return
+        val current = configDao.getConfigByGuid(guid) ?: return
         configDao.update(updater(current))
     }
 }
